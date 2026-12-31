@@ -17,18 +17,18 @@ public abstract class StitcherRegionMixin {
     @Shadow private List<Object> subSlots;
     @Shadow private Stitcher.Holder<?> holder;
 
-    @Unique private int ftbpc$freeWidth = Integer.MAX_VALUE;
-    @Unique private int ftbpc$freeHeight = Integer.MAX_VALUE;
+    @Unique private int freeWidth = Integer.MAX_VALUE;
+    @Unique private int freeHeight = Integer.MAX_VALUE;
 
     @Inject(method = "add", at = @At("HEAD"), cancellable = true)
-    private void ftbpc$skipFull(Stitcher.Holder<?> texture, CallbackInfoReturnable<Boolean> cir) {
-        if (texture.width() > this.ftbpc$freeWidth || texture.height() > this.ftbpc$freeHeight) {
+    private void skipFull(Stitcher.Holder<?> texture, CallbackInfoReturnable<Boolean> cir) {
+        if (texture.width() > this.freeWidth || texture.height() > this.freeHeight) {
             cir.setReturnValue(false);
         }
     }
 
     @Inject(method = "add", at = @At("RETURN"))
-    private void ftbpc$remember(Stitcher.Holder<?> texture, CallbackInfoReturnable<Boolean> cir) {
+    private void remember(Stitcher.Holder<?> texture, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ()) {
             return;
         }
@@ -37,11 +37,11 @@ public abstract class StitcherRegionMixin {
         if (this.holder == null && this.subSlots != null) {
             for (Object slot : this.subSlots) {
                 StitcherRegionMixin child = (StitcherRegionMixin) slot;
-                freeWidth = Math.max(freeWidth, Math.min(child.width, child.ftbpc$freeWidth));
-                freeHeight = Math.max(freeHeight, Math.min(child.height, child.ftbpc$freeHeight));
+                freeWidth = Math.max(freeWidth, Math.min(child.width, child.freeWidth));
+                freeHeight = Math.max(freeHeight, Math.min(child.height, child.freeHeight));
             }
         }
-        this.ftbpc$freeWidth = freeWidth;
-        this.ftbpc$freeHeight = freeHeight;
+        this.freeWidth = freeWidth;
+        this.freeHeight = freeHeight;
     }
 }
