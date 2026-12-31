@@ -10,8 +10,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// Vanilla tries every texture against every region, even full ones.
-// With lots of textures that gets really slow, so skip regions that can't fit it.
+/*
+ * Vanilla tries every texture against every region, even full ones.
+ * With lots of textures that gets really slow, so skip regions that can't fit it.
+ */
 @Mixin(Stitcher.Region.class)
 public abstract class StitcherRegionMixin {
     @Shadow @Final private int width;
