@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class StitcherRegionMixin {
     @Shadow @Final private int width;
     @Shadow @Final private int height;
-    @Shadow private List<Object> subSlots;
+    @Shadow private List<Stitcher.Region<?>> subSlots;
     @Shadow private Stitcher.Holder<?> holder;
 
     // Biggest space left, starts at max so nothing is skipped early
@@ -43,8 +43,8 @@ public abstract class StitcherRegionMixin {
         int freeHeight = 0;
         // Used up = no room. Split into smaller regions = use the biggest free one
         if (this.holder == null && this.subSlots != null) {
-            for (Object slot : this.subSlots) {
-                StitcherRegionMixin child = (StitcherRegionMixin) slot;
+            for (Stitcher.Region<?> slot : this.subSlots) {
+                StitcherRegionMixin child = (StitcherRegionMixin) (Object) slot;
                 freeWidth = Math.max(freeWidth, Math.min(child.width, child.freeWidth));
                 freeHeight = Math.max(freeHeight, Math.min(child.height, child.freeHeight));
             }
