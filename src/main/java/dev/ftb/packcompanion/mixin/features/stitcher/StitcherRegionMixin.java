@@ -10,6 +10,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+// Vanilla tries every texture against every region, even full ones.
+// With lots of textures that gets really slow, so skip regions that can't fit it.
 @Mixin(Stitcher.Region.class)
 public abstract class StitcherRegionMixin {
     @Shadow @Final private int width;
@@ -17,9 +19,11 @@ public abstract class StitcherRegionMixin {
     @Shadow private List<Object> subSlots;
     @Shadow private Stitcher.Holder<?> holder;
 
+    // Biggest space left, starts at max so nothing is skipped early
     @Unique private int freeWidth = Integer.MAX_VALUE;
     @Unique private int freeHeight = Integer.MAX_VALUE;
 
+    // Too big to fit, so don't bother searching
     @Inject(method = "add", at = @At("HEAD"), cancellable = true)
     private void skipFull(Stitcher.Holder<?> texture, CallbackInfoReturnable<Boolean> cir) {
         if (texture.width() > this.freeWidth || texture.height() > this.freeHeight) {
@@ -27,6 +31,7 @@ public abstract class StitcherRegionMixin {
         }
     }
 
+    // Texture went in, work out what room is left
     @Inject(method = "add", at = @At("RETURN"))
     private void remember(Stitcher.Holder<?> texture, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ()) {
@@ -34,6 +39,7 @@ public abstract class StitcherRegionMixin {
         }
         int freeWidth = 0;
         int freeHeight = 0;
+        // Used up = no room. Split into smaller regions = use the biggest free one
         if (this.holder == null && this.subSlots != null) {
             for (Object slot : this.subSlots) {
                 StitcherRegionMixin child = (StitcherRegionMixin) slot;
